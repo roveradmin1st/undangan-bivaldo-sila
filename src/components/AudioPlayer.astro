@@ -1,0 +1,135 @@
+---
+import { invitation } from '../data/invitation';
+---
+
+<div
+  id="audio-widget"
+  class="pointer-events-none fixed right-4 bottom-5 z-40 translate-y-3 opacity-0 transition-all duration-500 sm:right-6 sm:bottom-6"
+>
+  <audio id="bg-audio" loop preload="metadata">
+    <source src={invitation.audio.src} type="audio/mpeg" />
+  </audio>
+
+  <button
+    id="audio-toggle-btn"
+    type="button"
+    aria-label="Putar atau jeda musik pengiring"
+    aria-pressed="false"
+    title="Putar / Jeda Musik"
+    class="is-paused flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--accent-gold)]/65 bg-[var(--bg-espresso)]/92 text-[var(--accent-gold)] shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:border-[var(--accent-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
+  >
+    <!-- Ikon Gelombang Suara (Tampil saat musik aktif) -->
+    <span id="audio-bars-icon" class="hidden h-3.5 items-end gap-[2.5px]" aria-hidden="true">
+      <span class="eq-bar h-full w-[2px] rounded-full bg-current"></span>
+      <span class="eq-bar h-full w-[2px] rounded-full bg-current"></span>
+      <span class="eq-bar h-full w-[2px] rounded-full bg-current"></span>
+      <span class="eq-bar h-full w-[2px] rounded-full bg-current"></span>
+    </span>
+
+    <!-- Ikon Play/Muted (Tampil saat musik jeda) -->
+    <svg
+      id="audio-play-icon"
+      class="h-4 w-4 translate-x-[1px]"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M4.5 3.2a.7.7 0 0 1 1.06-.6l7.2 4.8a.7.7 0 0 1 0 1.2l-7.2 4.8a.7.7 0 0 1-1.06-.6V3.2Z" />
+    </svg>
+  </button>
+</div>
+
+<script>
+  const widget = document.getElementById('audio-widget');
+  const audio = document.getElementById('bg-audio') as HTMLAudioElement | null;
+  const toggleBtn = document.getElementById('audio-toggle-btn');
+  const barsIcon = document.getElementById('audio-bars-icon');
+  const playIcon = document.getElementById('audio-play-icon');
+
+  const TARGET_VOLUME = 0.72;
+  let hasOpened = false;
+  let userPaused = false;
+  let fadeTimer: number | null = null;
+
+  function clearFadeTimer() {
+    if (fadeTimer !== null) {
+      window.clearInterval(fadeTimer);
+      fadeTimer = null;
+    }
+  }
+
+  function setPlayingUI(playing: boolean) {
+    if (!toggleBtn || !barsIcon || !playIcon) return;
+    toggleBtn.classList.toggle('is-paused', !playing);
+    toggleBtn.setAttribute('aria-pressed', String(playing));
+    barsIcon.classList.toggle('hidden', !playing);
+    barsIcon.classList.toggle('flex', playing);
+    playIcon.classList.toggle('hidden', playing);
+  }
+
+  function fadeInAudio() {
+    if (!audio) return;
+    clearFadeTimer();
+    audio.volume = 0;
+    const step = 0.06;
+
+    audio
+      .play()
+      .then(() => {
+        setPlayingUI(true);
+        fadeTimer = window.setInterval(() => {
+          if (!audio || audio.paused) {
+            clearFadeTimer();
+            return;
+          }
+          if (audio.volume + step >= TARGET_VOLUME) {
+            audio.volume = TARGET_VOLUME;
+            clearFadeTimer();
+          } else {
+            audio.volume = Number((audio.volume + step).toFixed(2));
+          }
+        }, 85);
+      })
+      .catch(() => {
+        clearFadeTimer();
+        setPlayingUI(false);
+      });
+  }
+
+  window.addEventListener('invitation:open', () => {
+    if (hasOpened) return;
+    hasOpened = true;
+    if (widget) {
+      widget.classList.remove('pointer-events-none', 'translate-y-3', 'opacity-0');
+    }
+    userPaused = false;
+    fadeInAudio();
+  });
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!audio) return;
+    if (audio.paused) {
+      userPaused = false;
+      fadeInAudio();
+    } else {
+      userPaused = true;
+      clearFadeTimer();
+      audio.pause();
+      setPlayingUI(false);
+    }
+  });
+
+  // Jeda bersih tanpa race condition saat pengguna berpindah tab di ponsel
+  document.addEventListener('visibilitychange', () => {
+    if (!audio || !hasOpened) return;
+    if (document.hidden) {
+      clearFadeTimer();
+      if (!audio.paused) {
+        audio.pause();
+        setPlayingUI(false);
+      }
+    } else if (!userPaused && !document.body.classList.contains('gate-locked')) {
+      fadeInAudio();
+    }
+  });
+</script>

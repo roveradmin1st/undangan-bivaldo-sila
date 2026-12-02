@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CoverGate from '../components/CoverGate.astro';
+import AudioPlayer from '../components/AudioPlayer.astro';
+import OpeningHero from '../components/OpeningHero.astro';
+import CoupleSection from '../components/CoupleSection.astro';
+import LoveStorySection from '../components/LoveStorySection.astro';
+import CountdownCalendar from '../components/CountdownCalendar.astro';
+import EventSchedule from '../components/EventSchedule.astro';
+import GallerySection from '../components/GallerySection.astro';
+import WeddingGiftSection from '../components/WeddingGiftSection.astro';
+import WishesSection from '../components/WishesSection.astro';
+import ClosingFooter from '../components/ClosingFooter.astro';
+import { invitation } from '../data/invitation';
+---
+
+<BaseLayout
+  title={invitation.meta.title}
+  description={invitation.meta.description}
+  ogImage={invitation.meta.ogImage}
+>
+  <CoverGate />
+
+  <div id="page-shell" inert>
+    <main>
+      <OpeningHero />
+      <CoupleSection />
+      <LoveStorySection />
+      <CountdownCalendar />
+      <EventSchedule />
+      <GallerySection />
+      <WeddingGiftSection />
+      <WishesSection />
+    </main>
+    <ClosingFooter />
+    <AudioPlayer />
+  </div>
+</BaseLayout>

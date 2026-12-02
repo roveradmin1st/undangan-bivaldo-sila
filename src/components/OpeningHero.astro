@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import { invitation } from '../data/invitation';
+---
+
+<section
+  id="pembuka"
+  tabindex="-1"
+  class="paper-grain relative overflow-hidden bg-[var(--bg-espresso)] pt-16 pb-24 text-[var(--ink-light)] focus:outline-none sm:pt-24 sm:pb-32"
+>
+  <div class="relative z-10 mx-auto max-w-5xl px-6 sm:px-10">
+    <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      <!-- Kolom Kiri: Ayat & Pengantar Sakral (tanpa tombol loncat korporat) -->
+      <div class="text-center lg:col-span-6 lg:text-left">
+        <div data-hero-stagger="1">
+          <p class="font-display text-2xl leading-relaxed text-[var(--accent-gold)] sm:text-3xl" dir="rtl">
+            {invitation.opening.arabicHeader}
+          </p>
+          <div class="mx-auto mt-4 flex items-center justify-center gap-3 lg:justify-start" aria-hidden="true">
+            <span class="h-px w-10 bg-[var(--accent-gold)]/45"></span>
+            <span class="text-[10px] text-[var(--accent-gold)]">❖</span>
+            <span class="h-px w-10 bg-[var(--accent-gold)]/45"></span>
+          </div>
+        </div>
+
+        <div data-hero-stagger="2" class="mt-8">
+          <p class="text-[11px] tracking-[0.26em] text-[var(--ink-light-muted)] uppercase">
+            Pernikahan Kami
+          </p>
+          <h2
+            class="font-display mt-2 text-5xl leading-[1.06] font-normal tracking-tight text-[var(--ink-light)] sm:text-6xl"
+          >
+            {invitation.opening.headline}
+          </h2>
+          <p class="font-display mt-3 text-xl italic text-[var(--accent-gold)]">
+            {invitation.cover.subtext}
+          </p>
+        </div>
+
+        <div data-hero-stagger="3" class="mt-9">
+          <blockquote class="font-display text-lg leading-relaxed italic text-[var(--ink-light-muted)] sm:text-xl">
+            {invitation.opening.quote}
+          </blockquote>
+          <p class="mt-4 text-xs tracking-[0.22em] text-[var(--accent-gold)] uppercase">
+            {invitation.opening.source}
+          </p>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Potret Lengkung Arsitektural -->
+      <div class="mx-auto w-full max-w-sm lg:col-span-6 lg:max-w-md">
+        <div class="relative p-2.5 border border-[var(--border-light)] arch-frame">
+          <div class="arch-frame aspect-[3/4] overflow-hidden bg-[#140F0D]">
+            <div data-hero-photo class="h-full w-full">
+              <Image
+                src={invitation.opening.photo}
+                alt={invitation.opening.photoAlt}
+                width={1080}
+                widths={[480, 760, 1080]}
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                quality={82}
+                class="h-full w-full scale-[1.06] object-cover object-[50%_20%]"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

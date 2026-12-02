@@ -1,0 +1,167 @@
+---
+import { invitation } from '../data/invitation';
+
+const mapQuery = encodeURIComponent(invitation.events.mapsEmbedQuery.replace(/\+/g, ' '));
+const embedUrl = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
+---
+
+<section
+  id="acara"
+  class="paper-grain relative bg-[var(--bg-espresso)] py-24 text-[var(--ink-light)] sm:py-32"
+>
+  <div class="relative z-10 mx-auto max-w-5xl px-6 sm:px-10">
+    <!-- Kepala Bagian -->
+    <div class="mx-auto max-w-2xl text-center" data-reveal>
+      <p class="font-display text-2xl italic text-[var(--accent-gold)]">
+        {invitation.events.scriptLabel}
+      </p>
+      <h2 class="font-display mt-1 text-4xl font-normal tracking-tight sm:text-5xl">
+        {invitation.events.sectionTitle}
+      </h2>
+      <p class="mt-4 text-sm leading-relaxed text-[var(--ink-light-muted)] sm:text-base">
+        {invitation.events.subtitle}
+      </p>
+    </div>
+
+    <!-- Dua Kartu Jadwal Berdampingan -->
+    <div class="mt-14 grid gap-8 md:grid-cols-2">
+      {
+        invitation.events.items.map((ev) => (
+          <article
+            data-reveal
+            class="flex flex-col justify-between border border-[var(--border-light)] bg-[var(--bg-espresso-elevated)]/80 p-7 sm:p-9"
+          >
+            <div>
+              <p class="text-[11px] tracking-[0.22em] text-[var(--accent-gold)] uppercase">
+                {ev.dateLabel}
+              </p>
+              <h3 class="font-display mt-2 text-3xl font-normal tracking-tight text-[var(--ink-light)] sm:text-4xl">
+                {ev.title}
+              </h3>
+              <p class="tabular-nums-clean mt-2 text-sm font-medium text-[var(--ink-light)]/90">
+                {ev.timeLabel}
+              </p>
+
+              <div class="my-5 h-px w-12 bg-[var(--accent-gold)]/45" />
+
+              <p class="text-sm font-medium text-[var(--ink-light)]">
+                {ev.venueName}
+              </p>
+              <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-light-muted)]">
+                {ev.address}
+              </p>
+            </div>
+
+            <div class="mt-8 flex flex-wrap items-center gap-5 pt-2">
+              <a
+                href={ev.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-pill-outline-light"
+              >
+                <svg class="h-3.5 w-3.5 text-[var(--accent-gold)]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 1 0-9 0C3.5 9.9 8 14 8 14Z" stroke="currentColor" stroke-width="1.2" />
+                  <circle cx="8" cy="6.5" r="1.5" stroke="currentColor" stroke-width="1.2" />
+                </svg>
+                <span>Lihat Peta Lokasi</span>
+              </a>
+
+              <button
+                type="button"
+                data-ics-btn
+                data-id={ev.id}
+                data-title={`${ev.title} — ${invitation.cover.headline}`}
+                data-start={ev.startISO}
+                data-end={ev.endISO}
+                data-location={`${ev.venueName}, ${ev.address}`}
+                class="btn-editorial-link text-[var(--accent-gold)] hover:text-[var(--ink-light)]"
+              >
+                <span>Simpan ke Kalender</span>
+              </button>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <!-- Peta Lokasi di Bawah Jadwal -->
+    <div class="mt-10 border border-[var(--border-light)] bg-[var(--bg-espresso-elevated)] p-3" data-reveal>
+      <div class="aspect-[16/9] max-h-80 w-full overflow-hidden bg-[#130E0C]">
+        <iframe
+          title="Peta Lokasi Acara di Desa Ledong Barat, Kec. Aek Ledong, Kab. Asahan"
+          src={embedUrl}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          class="h-full w-full border-0 grayscale-[20%] contrast-[1.03]"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-3 pb-1">
+        <span class="text-xs text-[var(--ink-light-muted)]">
+          Desa Ledong Barat, Kec. Aek Ledong, Kab. Asahan
+        </span>
+        <a
+          href={invitation.events.primaryMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-editorial-link text-[var(--accent-gold)] hover:text-[var(--ink-light)]"
+        >
+          Buka di Google Maps
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function toICSDate(iso: string): string | null {
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) return null;
+    return parsed
+      .toISOString()
+      .replace(/[-:]/g, '')
+      .replace(/\.\d{3}Z$/, 'Z');
+  }
+
+  function escapeICSText(value: string): string {
+    return value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-ics-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id ?? 'acara';
+      const title = btn.dataset.title ?? 'Undangan Pernikahan';
+      const start = btn.dataset.start ? toICSDate(btn.dataset.start) : null;
+      const end = btn.dataset.end ? toICSDate(btn.dataset.end) : null;
+      const stamp = toICSDate(new Date().toISOString());
+      const location = btn.dataset.location ?? '';
+
+      if (!start || !end || !stamp) return;
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Undangan Bivaldo & Sila//ID',
+        'BEGIN:VEVENT',
+        `UID:${id}-${Date.now()}@bivaldo-sila`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${start}`,
+        `DTEND:${end}`,
+        `SUMMARY:${escapeICSText(title)}`,
+        `LOCATION:${escapeICSText(location)}`,
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${id}-bivaldo-sila.ics`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+  });
+</script>

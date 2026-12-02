@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import { invitation } from '../data/invitation';
+
+const { groom, bride } = invitation.couple;
+---
+
+<section
+  id="mempelai"
+  class="paper-grain relative bg-[var(--bg-silk)] py-24 text-[var(--ink-dark)] sm:py-32"
+>
+  <div class="relative z-10 mx-auto max-w-5xl px-6 sm:px-10">
+    <!-- Pengantar Salam Rata Tengah (Gaya Surat Undangan Klasik) -->
+    <div class="mx-auto max-w-2xl text-center" data-reveal>
+      <p class="font-display text-xl italic text-[var(--accent-gold)] sm:text-2xl">
+        {invitation.couple.scriptLabel}
+      </p>
+      <h2 class="font-display mt-2 text-4xl font-normal tracking-tight sm:text-5xl">
+        {invitation.couple.sectionTitle}
+      </h2>
+      <p class="mt-5 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
+        {invitation.couple.intro}
+      </p>
+    </div>
+
+    <!-- Komposisi Dua Mempelai dengan Monogram "&" di Tengah -->
+    <div class="mt-16 grid items-start gap-14 md:grid-cols-11 md:gap-8 lg:gap-12">
+      <!-- Mempelai Pria -->
+      <article class="flex flex-col items-center text-center md:col-span-5 md:items-start md:text-left" data-reveal>
+        <div class="w-full border border-[var(--border-dark)] bg-[var(--bg-parchment)]/50 p-2.5">
+          <div class="aspect-[3/4] overflow-hidden bg-[var(--bg-parchment)]">
+            <Image
+              src={groom.photo}
+              alt={groom.photoAlt}
+              width={960}
+              widths={[480, 720, 960]}
+              sizes="(max-width: 768px) 100vw, 40vw"
+              quality={82}
+              style={`object-position: ${groom.objectPosition};`}
+              class="h-full w-full scale-[1.06] object-cover transition-transform duration-700 hover:scale-[1.09]"
+            />
+          </div>
+        </div>
+
+        <div class="mt-6 w-full">
+          <p class="text-[11px] tracking-[0.22em] text-[var(--accent-gold)] uppercase">
+            {groom.roleLabel}
+          </p>
+          <h3 class="font-display mt-1.5 text-3xl font-medium tracking-tight sm:text-4xl">
+            {groom.fullName}
+          </h3>
+          <p class="font-display mt-3 text-lg italic text-[var(--ink-muted)]">
+            {groom.childOrder}
+          </p>
+          <p class="mt-0.5 text-sm leading-relaxed text-[var(--ink-dark)] sm:text-base">
+            {groom.parents}
+          </p>
+        </div>
+      </article>
+
+      <!-- Ornamen Penghubung "&" -->
+      <div
+        aria-hidden="true"
+        class="flex items-center justify-center py-2 md:col-span-1 md:h-full md:pt-44"
+        data-reveal
+      >
+        <span class="font-display text-5xl italic text-[var(--accent-gold)]/75 sm:text-6xl">&amp;</span>
+      </div>
+
+      <!-- Mempelai Wanita -->
+      <article class="flex flex-col items-center text-center md:col-span-5 md:mt-16 md:items-start md:text-left" data-reveal>
+        <div class="arch-frame w-full border border-[var(--border-dark)] bg-[var(--bg-parchment)]/50 p-2.5">
+          <div class="arch-frame aspect-[3/4] overflow-hidden bg-[var(--bg-parchment)]">
+            <Image
+              src={bride.photo}
+              alt={bride.photoAlt}
+              width={960}
+              widths={[480, 720, 960]}
+              sizes="(max-width: 768px) 100vw, 40vw"
+              quality={82}
+              style={`object-position: ${bride.objectPosition};`}
+              class="h-full w-full scale-[1.06] object-cover transition-transform duration-700 hover:scale-[1.09]"
+            />
+          </div>
+        </div>
+
+        <div class="mt-6 w-full">
+          <p class="text-[11px] tracking-[0.22em] text-[var(--accent-gold)] uppercase">
+            {bride.roleLabel}
+          </p>
+          <h3 class="font-display mt-1.5 text-3xl font-medium tracking-tight sm:text-4xl">
+            {bride.fullName}
+          </h3>
+          <p class="font-display mt-3 text-lg italic text-[var(--ink-muted)]">
+            {bride.childOrder}
+          </p>
+          <p class="mt-0.5 text-sm leading-relaxed text-[var(--ink-dark)] sm:text-base">
+            {bride.parents}
+          </p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

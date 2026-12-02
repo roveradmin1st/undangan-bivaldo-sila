@@ -1,0 +1,162 @@
+---
+import { invitation } from '../data/invitation';
+
+const { year, monthIndex, highlightDay, monthLabel, scriptLabel, headline, targetISO } =
+  invitation.countdown;
+
+const firstDayJS = new Date(year, monthIndex, 1).getDay();
+const leadingEmpty = (firstDayJS + 6) % 7;
+const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+const calendarCells: Array<number | null> = [
+  ...Array.from({ length: leadingEmpty }, () => null),
+  ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+];
+
+const weekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+---
+
+<section
+  id="hitungan-mundur"
+  class="paper-grain relative bg-[var(--bg-silk)] py-24 text-[var(--ink-dark)] sm:py-28"
+>
+  <div class="relative z-10 mx-auto max-w-5xl px-6 sm:px-10">
+    <div class="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+      <!-- Kiri: Hitung Mundur Tipografis Minimalis (Terinspirasi Referensi 731873a5) -->
+      <div class="text-center lg:col-span-7 lg:text-left" data-reveal>
+        <p class="font-display text-2xl italic text-[var(--accent-gold)]">
+          {scriptLabel}
+        </p>
+        <h2 class="font-display mt-1 text-4xl font-normal tracking-tight sm:text-5xl">
+          {headline}
+        </h2>
+
+        <div
+          id="countdown-timer"
+          data-target={targetISO}
+          class="mt-10 flex items-baseline justify-center gap-3 border-y border-[var(--border-dark)] py-7 sm:gap-6 lg:justify-start"
+        >
+          {
+            [
+              { id: 'cd-days', label: 'Hari' },
+              { id: 'cd-hours', label: 'Jam' },
+              { id: 'cd-minutes', label: 'Menit' },
+              { id: 'cd-seconds', label: 'Detik' },
+            ].map((unit, idx) => (
+              <>
+                <div class="flex min-w-[3.6rem] flex-col items-center sm:min-w-[4.6rem]">
+                  <span
+                    id={unit.id}
+                    class="font-display tabular-nums-clean text-4xl font-normal tracking-tight text-[var(--ink-dark)] sm:text-6xl"
+                  >
+                    00
+                  </span>
+                  <span class="mt-1.5 text-[10px] tracking-[0.22em] text-[var(--ink-muted)] uppercase">
+                    {unit.label}
+                  </span>
+                </div>
+                {idx < 3 && (
+                  <span
+                    aria-hidden="true"
+                    class="font-display -translate-y-4 text-3xl text-[var(--accent-gold)]/70 sm:text-4xl"
+                  >
+                    :
+                  </span>
+                )}
+              </>
+            ))
+          }
+        </div>
+        <p id="countdown-status" class="mt-4 text-xs tracking-wide text-[var(--ink-muted)]">
+          Menghitung mundur menuju prosesi Akad Nikah pukul 08.00 WIB
+        </p>
+      </div>
+
+      <!-- Kanan: Kalender Lembar Bulan (Terinspirasi Referensi e7c163c9) -->
+      <div class="mx-auto w-full max-w-sm lg:col-span-5" data-reveal>
+        <div class="border border-[var(--border-dark)] bg-[var(--bg-parchment)]/55 p-7 sm:p-8">
+          <p class="font-display text-center text-3xl italic text-[var(--ink-dark)]">
+            {monthLabel}
+          </p>
+          <div class="mx-auto my-4 h-px w-16 bg-[var(--accent-gold)]/55"></div>
+
+          <div class="grid grid-cols-7 gap-y-2 text-center">
+            {
+              weekdays.map((day) => (
+                <span class="pb-2 text-[11px] font-medium text-[var(--ink-muted)]">
+                  {day}
+                </span>
+              ))
+            }
+
+            {
+              calendarCells.map((day) =>
+                day === null ? (
+                  <span aria-hidden="true" />
+                ) : day === highlightDay ? (
+                  <span
+                    class="tabular-nums-clean relative mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-espresso)] text-xs font-semibold text-[var(--ink-light)] ring-1 ring-[var(--accent-gold)] ring-offset-2 ring-offset-[var(--bg-parchment)]"
+                    aria-label={`Tanggal ${day} ${monthLabel} — Hari Pernikahan`}
+                  >
+                    {day}
+                  </span>
+                ) : (
+                  <span class="tabular-nums-clean flex h-9 items-center justify-center text-xs text-[var(--ink-dark)]/80">
+                    {day}
+                  </span>
+                )
+              )
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const container = document.getElementById('countdown-timer');
+  const targetStr = container?.dataset.target;
+  const daysEl = document.getElementById('cd-days');
+  const hoursEl = document.getElementById('cd-hours');
+  const minutesEl = document.getElementById('cd-minutes');
+  const secondsEl = document.getElementById('cd-seconds');
+  const statusEl = document.getElementById('countdown-status');
+
+  if (targetStr && daysEl && hoursEl && minutesEl && secondsEl) {
+    const targetTime = new Date(targetStr).getTime();
+
+    if (!Number.isNaN(targetTime)) {
+      const pad = (val: number) => String(Math.max(0, val)).padStart(2, '0');
+
+      const updateClock = () => {
+        const diff = targetTime - Date.now();
+        if (diff <= 0) {
+          daysEl.textContent = '00';
+          hoursEl.textContent = '00';
+          minutesEl.textContent = '00';
+          secondsEl.textContent = '00';
+          if (statusEl) statusEl.textContent = 'Hari bahagia telah tiba.';
+          return false;
+        }
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const minutes = Math.floor((totalSec % 3600) / 60);
+        const seconds = totalSec % 60;
+
+        daysEl.textContent = pad(days);
+        hoursEl.textContent = pad(hours);
+        minutesEl.textContent = pad(minutes);
+        secondsEl.textContent = pad(seconds);
+        return true;
+      };
+
+      if (updateClock()) {
+        const interval = window.setInterval(() => {
+          if (!updateClock()) window.clearInterval(interval);
+        }, 1000);
+      }
+    }
+  }
+</script>

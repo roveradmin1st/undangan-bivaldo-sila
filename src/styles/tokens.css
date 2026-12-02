@@ -1,0 +1,27 @@
+:root {
+  /* Palet Warm Espresso & Silk Editorial (selaras foto Adat Nusantara & Bridal Putih klien) */
+  --bg-espresso: #1a1411;
+  --bg-espresso-elevated: #241c17;
+  --bg-silk: #f4eee6;
+  --bg-parchment: #ebe2d5;
+
+  --ink-dark: #1f1814;
+  --ink-muted: #5e5147;
+  --ink-light: #f4eee6;
+  --ink-light-muted: #cbbdae;
+
+  --accent-gold: #b08952;
+  --accent-gold-hover: #c9a167;
+  --accent-terracotta: #a64b3e;
+
+  --border-dark: rgba(31, 24, 20, 0.13);
+  --border-light: rgba(244, 238, 230, 0.15);
+
+  /* Dua keluarga tipografi editorial murni (tanpa font koding/developer) */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Kurva gerak sinematik */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+}

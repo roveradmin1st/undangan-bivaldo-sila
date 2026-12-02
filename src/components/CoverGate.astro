@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets';
+import { invitation } from '../data/invitation';
+---
+
+<div
+  id="cover-gate"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cover-couple-title"
+  class="fixed inset-0 z-50 flex flex-col justify-between overflow-hidden select-none text-[var(--ink-light)]"
+>
+  <!-- Pintu Amplop Kiri (membelah ke kiri saat dibuka) -->
+  <div
+    aria-hidden="true"
+    class="curtain-panel curtain-left paper-grain pointer-events-none absolute inset-y-0 left-0 w-1/2 overflow-hidden border-r border-[var(--accent-gold)]/25 bg-[var(--bg-espresso)]"
+  >
+    <div class="absolute inset-y-0 left-0 w-[200%]">
+      <Image
+        src={invitation.cover.photo}
+        alt=""
+        width={1440}
+        widths={[640, 1080, 1440]}
+        sizes="100vw"
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+        class="h-full w-full scale-[1.06] object-cover object-[50%_18%] opacity-50"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-b from-[#1A1411]/88 via-[#1A1411]/45 to-[#1A1411]/95"
+      >
+      </div>
+    </div>
+    <div class="absolute inset-y-5 left-5 right-0 border-y border-l border-[var(--border-light)] sm:inset-y-8 sm:left-8"></div>
+  </div>
+
+  <!-- Pintu Amplop Kanan (membelah ke kanan saat dibuka) -->
+  <div
+    aria-hidden="true"
+    class="curtain-panel curtain-right paper-grain pointer-events-none absolute inset-y-0 right-0 w-1/2 overflow-hidden border-l border-[var(--accent-gold)]/25 bg-[var(--bg-espresso)]"
+  >
+    <div class="absolute inset-y-0 right-0 w-[200%]">
+      <Image
+        src={invitation.cover.photo}
+        alt=""
+        width={1440}
+        widths={[640, 1080, 1440]}
+        sizes="100vw"
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+        class="h-full w-full scale-[1.06] object-cover object-[50%_18%] opacity-50"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-b from-[#1A1411]/88 via-[#1A1411]/45 to-[#1A1411]/95"
+      >
+      </div>
+    </div>
+    <div class="absolute inset-y-5 right-5 left-0 border-y border-r border-[var(--border-light)] sm:inset-y-8 sm:right-8"></div>
+  </div>
+
+  <!-- Konten Sampul Tengah -->
+  <div class="cover-content-wrap relative z-10 flex h-full flex-col justify-between px-8 py-10 sm:px-14 sm:py-14">
+    <header class="flex items-center justify-between text-[11px] tracking-[0.24em] text-[var(--ink-light-muted)] uppercase">
+      <span>{invitation.cover.eyebrow}</span>
+      <span class="tabular-nums-clean text-[var(--accent-gold)]">{invitation.meta.dateShort}</span>
+    </header>
+
+    <div class="mx-auto flex w-full max-w-lg flex-col items-center text-center">
+      <!-- Segel Monogram Amplop -->
+      <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--accent-gold)]/65 bg-[var(--bg-espresso)]/85 shadow-md">
+        <span class="font-display text-lg italic tracking-wider text-[var(--accent-gold)]">
+          {invitation.meta.monogram}
+        </span>
+      </div>
+
+      <h1
+        id="cover-couple-title"
+        class="font-display text-5xl font-normal tracking-tight text-[var(--ink-light)] sm:text-7xl"
+      >
+        {invitation.cover.headline}
+      </h1>
+
+      <p class="font-display mt-2 text-lg italic tracking-wide text-[var(--ink-light-muted)] sm:text-xl">
+        {invitation.cover.subtext}
+      </p>
+
+      <!-- Sapaan Personal Tamu (?to=Nama+Tamu) -->
+      <div class="mt-8 w-full max-w-xs border-y border-[var(--border-light)] py-4">
+        <p class="text-[10px] tracking-[0.2em] text-[var(--ink-light-muted)] uppercase">
+          {invitation.cover.guestGreetingLabel}
+        </p>
+        <p
+          id="guest-name-display"
+          class="font-display mt-1.5 text-2xl font-medium leading-snug text-[var(--ink-light)] sm:text-[28px]"
+        >
+          {invitation.cover.defaultGuestName}
+        </p>
+      </div>
+
+      <button
+        id="open-invitation-btn"
+        type="button"
+        class="btn-pill-light mt-9 focus-visible:outline-2 focus-visible:outline-[var(--accent-gold)] disabled:cursor-default"
+      >
+        <svg
+          class="h-4 w-4 text-[var(--accent-gold)]"
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect x="2.5" y="4.5" width="15" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2" />
+          <path d="m3 5.5 7 5.2 7-5.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>{invitation.cover.ctaLabel}</span>
+      </button>
+    </div>
+
+    <div class="text-center text-[10px] tracking-[0.24em] text-[var(--ink-light-muted)]/70 uppercase">
+      {invitation.meta.cityLabel}
+    </div>
+  </div>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const rawGuest = params.get('to');
+  const guestEl = document.getElementById('guest-name-display');
+  if (rawGuest && guestEl) {
+    const cleaned = rawGuest.replace(/\+/g, ' ').trim().slice(0, 80);
+    if (cleaned.length > 0) {
+      guestEl.textContent = cleaned;
+    }
+  }
+
+  const gate = document.getElementById('cover-gate');
+  const openBtn = document.getElementById('open-invitation-btn') as HTMLButtonElement | null;
+  const pageShell = document.getElementById('page-shell');
+  const firstSection = document.getElementById('pembuka');
+
+  let gateOpened = false;
+
+  openBtn?.addEventListener('click', () => {
+    if (gateOpened) return;
+    gateOpened = true;
+    openBtn.disabled = true;
+
+    window.scrollTo(0, 0);
+    pageShell?.removeAttribute('inert');
+    document.body.classList.remove('gate-locked');
+    window.dispatchEvent(new CustomEvent('invitation:open'));
+
+    if (gate) {
+      gate.classList.add('is-opening');
+      gate.setAttribute('aria-hidden', 'true');
+      window.setTimeout(() => {
+        gate.style.display = 'none';
+        firstSection?.focus({ preventScroll: true });
+      }, 1320);
+    }
+  });
+</script>
