@@ -1,0 +1,539 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { invitation } from '../data/invitation';
+
+const baseSiteUrl = (Astro.site?.toString() ?? 'https://undangan-bivaldo-sila.vercel.app').replace(
+  /\/$/,
+  ''
+);
+---
+
+<BaseLayout
+  title={`Sebar Undangan — ${invitation.cover.headline}`}
+  description="Halaman khusus pembuat tautan dan pesan sebar undangan pernikahan Bivaldo & Sila."
+  ogImage={invitation.meta.ogImage}
+  lockGate={false}
+  noIndex={true}
+>
+  <div class="min-h-dvh bg-[var(--bg-silk)] text-[var(--ink-dark)]">
+    <!-- Kepala Halaman -->
+    <header class="paper-grain relative bg-[var(--bg-espresso)] py-12 text-[var(--ink-light)] sm:py-16">
+      <div class="relative z-10 mx-auto flex max-w-5xl flex-col gap-6 px-6 sm:flex-row sm:items-end sm:justify-between sm:px-10">
+        <div>
+          <p class="font-display text-2xl italic text-[var(--accent-gold)]">
+            Alat Sebar Undangan
+          </p>
+          <h1 class="font-display mt-1 text-4xl font-normal tracking-tight sm:text-5xl">
+            {invitation.cover.headline}
+          </h1>
+          <p class="mt-2 max-w-xl text-sm text-[var(--ink-light-muted)]">
+            Ketik satu atau banyak nama tamu sekaligus (satu nama per baris) untuk membuat tautan personal dan pesan WhatsApp siap kirim.
+          </p>
+        </div>
+
+        <a
+          href="/"
+          class="btn-pill-outline-light shrink-0 self-start sm:self-end"
+        >
+          Lihat Undangan Utama
+        </a>
+      </div>
+    </header>
+
+    <main
+      id="sebar-app"
+      data-base-url={baseSiteUrl}
+      class="mx-auto max-w-5xl px-6 py-12 sm:px-10 sm:py-16"
+    >
+      <div class="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        <!-- Kolom Kiri: Input Nama Tamu & Pengaturan Template Pesan -->
+        <section class="space-y-8 lg:col-span-5">
+          <!-- Langkah 1: Daftar Nama Tamu -->
+          <div class="border border-[var(--border-dark)] bg-[var(--bg-parchment)]/50 p-6 sm:p-7">
+            <div class="flex items-baseline justify-between gap-2">
+              <label for="guest-list-input" class="font-display text-2xl font-medium text-[var(--ink-dark)]">
+                Daftar Nama Tamu
+              </label>
+              <button
+                id="clear-guests-btn"
+                type="button"
+                class="btn-editorial-link text-sm text-[var(--ink-muted)] hover:text-[var(--ink-dark)]"
+              >
+                Kosongkan
+              </button>
+            </div>
+            <p class="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
+              Tulis 1 nama atau tempel daftar sekaligus (pisahkan dengan baris baru / Enter). Daftar otomatis tersimpan di HP ini.
+            </p>
+            <textarea
+              id="guest-list-input"
+              rows="6"
+              placeholder={"Rina & Partner\nMuda-Mudi Dusun 5\nBudi Santoso"}
+              class="mt-4 w-full resize-y border border-[var(--border-dark)] bg-[var(--bg-silk)] p-3.5 text-sm leading-relaxed text-[var(--ink-dark)] placeholder:text-[var(--ink-muted)]/55 focus:border-[var(--accent-gold)] focus:outline-none"
+            ></textarea>
+          </div>
+
+          <!-- Langkah 2: Gaya Kata Pengantar -->
+          <div class="border border-[var(--border-dark)] bg-[var(--bg-parchment)]/50 p-6 sm:p-7">
+            <h2 class="font-display text-2xl font-medium text-[var(--ink-dark)]">
+              Kata Pengantar WhatsApp
+            </h2>
+            <p class="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
+              Pilih gaya bahasa atau sunting teks bebas. Penanda <code class="bg-[var(--bg-silk)] px-1 py-0.5 text-[11px]">[NAMA]</code> dan <code class="bg-[var(--bg-silk)] px-1 py-0.5 text-[11px]">[LINK]</code> otomatis terisi.
+            </p>
+
+            <div class="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Pilih gaya pesan">
+              <button
+                type="button"
+                data-preset-btn="muda-mudi"
+                class="cursor-pointer rounded-full border border-[#281f1a] bg-[#281f1a] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-light)] transition-colors"
+              >
+                Muda-Mudi &amp; Sahabat
+              </button>
+              <button
+                type="button"
+                data-preset-btn="formal"
+                class="cursor-pointer rounded-full border border-[var(--ink-dark)]/20 bg-[var(--bg-silk)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-dark)] transition-colors hover:border-[var(--ink-dark)]/50"
+              >
+                Formal &amp; Keluarga
+              </button>
+              <button
+                type="button"
+                data-preset-btn="grup"
+                class="cursor-pointer rounded-full border border-[var(--ink-dark)]/20 bg-[var(--bg-silk)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-dark)] transition-colors hover:border-[var(--ink-dark)]/50"
+              >
+                Singkat Grup WA
+              </button>
+            </div>
+
+            <textarea
+              id="message-template-input"
+              rows="11"
+              class="mt-4 w-full resize-y border border-[var(--border-dark)] bg-[var(--bg-silk)] p-3.5 text-xs leading-relaxed text-[var(--ink-dark)] focus:border-[var(--accent-gold)] focus:outline-none sm:text-sm"
+            ></textarea>
+
+            <div class="mt-3 flex justify-end">
+              <button
+                id="reset-template-btn"
+                type="button"
+                class="btn-editorial-link text-sm text-[var(--ink-muted)] hover:text-[var(--ink-dark)]"
+              >
+                Kembalikan template awal
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kolom Kanan: Daftar Tautan & Aksi Sebar per Tamu -->
+        <section class="lg:col-span-7">
+          <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-dark)] pb-4">
+            <div>
+              <h2 class="font-display text-3xl font-normal tracking-tight text-[var(--ink-dark)]">
+                Daftar Siap Kirim
+              </h2>
+              <p id="sebar-counter" class="mt-1 text-xs text-[var(--ink-muted)]">
+                Belum ada nama tamu yang dimasukkan.
+              </p>
+            </div>
+
+            <button
+              id="reset-sent-btn"
+              type="button"
+              class="btn-editorial-link hidden text-sm text-[var(--ink-muted)] hover:text-[var(--ink-dark)]"
+            >
+              Reset tanda terkirim
+            </button>
+          </div>
+
+          <div id="guest-cards-container" class="mt-6 space-y-4"></div>
+
+          <div
+            id="empty-state"
+            class="mt-6 border border-dashed border-[var(--border-dark)] bg-[var(--bg-parchment)]/35 px-6 py-12 text-center"
+          >
+            <p class="font-display text-2xl italic text-[var(--ink-muted)]">
+              Mulai dengan menuliskan nama tamu di sebelah kiri
+            </p>
+            <p class="mt-2 text-xs text-[var(--ink-muted)]">
+              Setiap baris akan otomatis dibuatkan tautan undangan personal dan tombol kirim langsung ke WhatsApp.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</BaseLayout>
+
+<script>
+  const STORAGE_GUESTS = 'sebar_guests_bivaldo_sila_v1';
+  const STORAGE_SENT = 'sebar_sent_bivaldo_sila_v1';
+  const STORAGE_PRESET = 'sebar_preset_bivaldo_sila_v1';
+  const STORAGE_TEMPLATE = 'sebar_template_bivaldo_sila_v1';
+
+  const PRESETS: Record<string, string> = {
+    'muda-mudi': [
+      'Assalamu’alaikum Warahmatullahi Wabarakatuh',
+      '',
+      'Halo [NAMA],',
+      'Tanpa mengurangi rasa hormat, kami mengundang rekan dan sahabat untuk hadir serta memberikan doa restu pada acara pernikahan kami:',
+      '',
+      '*Bivaldo Aprian Munthe & Sila Ariska*',
+      'Rabu, 03 Februari 2027',
+      'Desa Ledong Barat, Kec. Aek Ledong, Kab. Asahan',
+      '',
+      'Info lengkap acara & lokasi bisa dibuka melalui tautan berikut:',
+      '[LINK]',
+      '',
+      'Merupakan suatu kebahagiaan bagi kami apabila [NAMA] berkenan hadir. Terima kasih banyak!',
+    ].join('\n'),
+
+    formal: [
+      'Assalamu’alaikum Warahmatullahi Wabarakatuh',
+      '',
+      'Kepada Yth. [NAMA],',
+      'Dengan memohon rahmat dan ridho Allah SWT, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:',
+      '',
+      '*Bivaldo Aprian Munthe & Sila Ariska*',
+      'Hari/Tanggal: Rabu, 03 Februari 2027',
+      'Akad Nikah: 08.00 – 09.00 WIB',
+      'Resepsi: 10.00 WIB – Selesai',
+      'Tempat: Jln. Kesehatan, Gang Rumbiah, Dusun 5, Desa Ledong Barat, Kec. Aek Ledong, Kab. Asahan',
+      '',
+      'Tautan undangan digital:',
+      '[LINK]',
+      '',
+      'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Wassalamu’alaikum Warahmatullahi Wabarakatuh.',
+    ].join('\n'),
+
+    grup: [
+      'Assalamu’alaikum teman-teman [NAMA],',
+      '',
+      'Dengan penuh rasa syukur, kami mengundang rekan-rekan semua untuk hadir di acara pernikahan kami:',
+      '*Bivaldo & Sila* — Rabu, 03 Februari 2027 (Desa Ledong Barat, Aek Ledong).',
+      '',
+      'Undangan lengkap & peta lokasi:',
+      '[LINK]',
+      '',
+      'Ditunggu kehadiran dan doa terbaiknya ya. Terima kasih!',
+    ].join('\n'),
+  };
+
+  const appEl = document.getElementById('sebar-app');
+  const baseUrl = appEl?.dataset.baseUrl ?? window.location.origin;
+
+  const guestInput = document.getElementById('guest-list-input') as HTMLTextAreaElement | null;
+  const templateInput = document.getElementById('message-template-input') as HTMLTextAreaElement | null;
+  const cardsContainer = document.getElementById('guest-cards-container');
+  const emptyState = document.getElementById('empty-state');
+  const counterEl = document.getElementById('sebar-counter');
+  const resetSentBtn = document.getElementById('reset-sent-btn');
+  const presetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-preset-btn]'));
+
+  let activePreset = 'muda-mudi';
+  let sentSet = new Set<string>();
+
+  function loadStorage() {
+    try {
+      const savedGuests = localStorage.getItem(STORAGE_GUESTS);
+      if (guestInput) {
+        guestInput.value = savedGuests ?? 'Muda-Mudi Dusun 5\nRina & Partner';
+      }
+
+      const savedPreset = localStorage.getItem(STORAGE_PRESET);
+      if (savedPreset && PRESETS[savedPreset]) {
+        activePreset = savedPreset;
+      }
+
+      const savedTemplate = localStorage.getItem(STORAGE_TEMPLATE);
+      if (templateInput) {
+        templateInput.value = savedTemplate ?? PRESETS[activePreset];
+      }
+
+      const savedSent = localStorage.getItem(STORAGE_SENT);
+      if (savedSent) {
+        const parsed = JSON.parse(savedSent);
+        if (Array.isArray(parsed)) {
+          sentSet = new Set(parsed.filter((item): item is string => typeof item === 'string'));
+        }
+      }
+    } catch {
+      if (templateInput && !templateInput.value) {
+        templateInput.value = PRESETS[activePreset];
+      }
+    }
+  }
+
+  function persistSent() {
+    try {
+      localStorage.setItem(STORAGE_SENT, JSON.stringify(Array.from(sentSet)));
+    } catch {
+      // Abaikan jika penyimpanan lokal dibatasi browser
+    }
+  }
+
+  function updatePresetButtons() {
+    presetBtns.forEach((btn) => {
+      const isSelected = btn.dataset.presetBtn === activePreset;
+      btn.setAttribute('aria-checked', String(isSelected));
+      btn.classList.toggle('bg-[#281f1a]', isSelected);
+      btn.classList.toggle('border-[#281f1a]', isSelected);
+      btn.classList.toggle('text-[var(--ink-light)]', isSelected);
+      btn.classList.toggle('bg-[var(--bg-silk)]', !isSelected);
+      btn.classList.toggle('border-[var(--ink-dark)]/20', !isSelected);
+      btn.classList.toggle('text-[var(--ink-dark)]', !isSelected);
+    });
+  }
+
+  function buildGuestLink(name: string): string {
+    const url = new URL('/', baseUrl);
+    url.searchParams.set('to', name);
+    return url.toString();
+  }
+
+  function buildGuestMessage(name: string, link: string): string {
+    const tpl = templateInput?.value ?? PRESETS[activePreset];
+    let msg = tpl.replace(/\[NAMA\]/g, name).replace(/\[LINK\]/g, link);
+    if (!tpl.includes('[LINK]')) {
+      msg = `${msg.trim()}\n\n${link}`;
+    }
+    return msg;
+  }
+
+  async function copyToClipboard(text: string): Promise<boolean> {
+    if (navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  function getUniqueGuests(): string[] {
+    const raw = guestInput?.value ?? '';
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const line of raw.split(/\r?\n/)) {
+      const cleaned = line.trim().slice(0, 80);
+      if (cleaned && !seen.has(cleaned.toLowerCase())) {
+        seen.add(cleaned.toLowerCase());
+        list.push(cleaned);
+      }
+    }
+    return list;
+  }
+
+  function renderGuestCards() {
+    if (!cardsContainer || !emptyState || !counterEl || !resetSentBtn) return;
+
+    const guests = getUniqueGuests();
+    cardsContainer.replaceChildren();
+
+    if (guests.length === 0) {
+      emptyState.classList.remove('hidden');
+      resetSentBtn.classList.add('hidden');
+      counterEl.textContent = 'Belum ada nama tamu yang dimasukkan.';
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    const sentCount = guests.filter((g) => sentSet.has(g)).length;
+    counterEl.textContent = `${guests.length} tamu siap disebar · ${sentCount} ditandai terkirim`;
+    resetSentBtn.classList.toggle('hidden', sentCount === 0);
+
+    guests.forEach((guestName) => {
+      const link = buildGuestLink(guestName);
+      const isSent = sentSet.has(guestName);
+
+      const card = document.createElement('article');
+      card.className = `border p-5 transition-colors sm:p-6 ${
+        isSent
+          ? 'border-[var(--accent-gold)]/55 bg-[var(--bg-parchment)]/75'
+          : 'border-[var(--border-dark)] bg-[var(--bg-parchment)]/35'
+      }`;
+
+      // Baris Atas: Nama Tamu + Tombol Status Terkirim
+      const topRow = document.createElement('div');
+      topRow.className = 'flex flex-wrap items-center justify-between gap-3';
+
+      const nameEl = document.createElement('h3');
+      nameEl.className = 'font-display text-2xl font-medium text-[var(--ink-dark)]';
+      nameEl.textContent = guestName;
+
+      const statusBtn = document.createElement('button');
+      statusBtn.type = 'button';
+      statusBtn.className = `cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
+        isSent
+          ? 'border-[var(--accent-gold)] bg-[#281f1a] text-[var(--ink-light)]'
+          : 'border-[var(--ink-dark)]/20 bg-[var(--bg-silk)] text-[var(--ink-muted)] hover:border-[var(--ink-dark)]/50'
+      }`;
+      statusBtn.textContent = isSent ? '✓ Sudah Dikirim' : 'Tandai Terkirim';
+      statusBtn.addEventListener('click', () => {
+        if (sentSet.has(guestName)) sentSet.delete(guestName);
+        else sentSet.add(guestName);
+        persistSent();
+        renderGuestCards();
+      });
+
+      topRow.append(nameEl, statusBtn);
+
+      // Baris Tautan
+      const linkEl = document.createElement('p');
+      linkEl.className =
+        'mt-2 break-all text-xs text-[var(--ink-muted)] select-all';
+      linkEl.textContent = link;
+
+      // Baris Tombol Aksi
+      const actionsRow = document.createElement('div');
+      actionsRow.className = 'mt-5 flex flex-wrap items-center gap-2.5';
+
+      // 1. Kirim WhatsApp
+      const waBtn = document.createElement('button');
+      waBtn.type = 'button';
+      waBtn.className = 'btn-pill-dark !px-5 !py-2 !text-xs';
+      waBtn.textContent = 'Kirim WhatsApp';
+      waBtn.addEventListener('click', () => {
+        const message = buildGuestMessage(guestName, link);
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+        sentSet.add(guestName);
+        persistSent();
+        renderGuestCards();
+        const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!popup || popup.closed || typeof popup.closed === 'undefined') {
+          window.location.href = waUrl;
+        }
+      });
+
+      // 2. Salin Pesan Lengkap
+      const copyMsgBtn = document.createElement('button');
+      copyMsgBtn.type = 'button';
+      copyMsgBtn.className = 'btn-copy-chip';
+      copyMsgBtn.textContent = 'Salin Pesan';
+      copyMsgBtn.addEventListener('click', async () => {
+        const message = buildGuestMessage(guestName, link);
+        const ok = await copyToClipboard(message);
+        if (ok) {
+          copyMsgBtn.textContent = '✓ Pesan Tersalin';
+          copyMsgBtn.classList.add('is-copied');
+          sentSet.add(guestName);
+          persistSent();
+          window.setTimeout(() => {
+            renderGuestCards();
+          }, 1100);
+        } else {
+          copyMsgBtn.textContent = 'Gunakan Kirim WA';
+          window.setTimeout(() => {
+            copyMsgBtn.textContent = 'Salin Pesan';
+          }, 1800);
+        }
+      });
+
+      // 3. Salin Link Saja
+      const copyLinkBtn = document.createElement('button');
+      copyLinkBtn.type = 'button';
+      copyLinkBtn.className = 'btn-copy-chip';
+      copyLinkBtn.textContent = 'Salin Link';
+      copyLinkBtn.addEventListener('click', async () => {
+        const ok = await copyToClipboard(link);
+        if (ok) {
+          copyLinkBtn.textContent = '✓ Link Tersalin';
+          copyLinkBtn.classList.add('is-copied');
+          window.setTimeout(() => {
+            copyLinkBtn.textContent = 'Salin Link';
+            copyLinkBtn.classList.remove('is-copied');
+          }, 1800);
+        } else if (window.getSelection) {
+          const range = document.createRange();
+          range.selectNodeContents(linkEl);
+          const sel = window.getSelection();
+          sel?.removeAllRanges();
+          sel?.addRange(range);
+          copyLinkBtn.textContent = 'Link Ditandai';
+          window.setTimeout(() => {
+            copyLinkBtn.textContent = 'Salin Link';
+          }, 2000);
+        }
+      });
+
+      // 4. Pratinjau Tautan
+      const previewLink = document.createElement('a');
+      previewLink.href = link;
+      previewLink.target = '_blank';
+      previewLink.rel = 'noopener noreferrer';
+      previewLink.className =
+        'btn-editorial-link ml-auto text-sm text-[var(--accent-gold)] hover:text-[var(--ink-dark)]';
+      previewLink.textContent = 'Pratinjau';
+
+      actionsRow.append(waBtn, copyMsgBtn, copyLinkBtn, previewLink);
+      card.append(topRow, linkEl, actionsRow);
+      cardsContainer.append(card);
+    });
+  }
+
+  loadStorage();
+  updatePresetButtons();
+  renderGuestCards();
+
+  guestInput?.addEventListener('input', () => {
+    try {
+      localStorage.setItem(STORAGE_GUESTS, guestInput.value);
+    } catch {
+      // ignore
+    }
+    renderGuestCards();
+  });
+
+  templateInput?.addEventListener('input', () => {
+    try {
+      localStorage.setItem(STORAGE_TEMPLATE, templateInput.value);
+    } catch {
+      // ignore
+    }
+  });
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.presetBtn;
+      if (!key || !PRESETS[key] || !templateInput) return;
+      activePreset = key;
+      templateInput.value = PRESETS[key];
+      try {
+        localStorage.setItem(STORAGE_PRESET, key);
+        localStorage.setItem(STORAGE_TEMPLATE, PRESETS[key]);
+      } catch {
+        // ignore
+      }
+      updatePresetButtons();
+    });
+  });
+
+  document.getElementById('reset-template-btn')?.addEventListener('click', () => {
+    if (!templateInput) return;
+    templateInput.value = PRESETS[activePreset];
+    try {
+      localStorage.setItem(STORAGE_TEMPLATE, PRESETS[activePreset]);
+    } catch {
+      // ignore
+    }
+  });
+
+  document.getElementById('clear-guests-btn')?.addEventListener('click', () => {
+    if (!guestInput) return;
+    guestInput.value = '';
+    try {
+      localStorage.setItem(STORAGE_GUESTS, '');
+    } catch {
+      // ignore
+    }
+    renderGuestCards();
+    guestInput.focus();
+  });
+
+  resetSentBtn?.addEventListener('click', () => {
+    sentSet.clear();
+    persistSent();
+    renderGuestCards();
+  });
+</script>

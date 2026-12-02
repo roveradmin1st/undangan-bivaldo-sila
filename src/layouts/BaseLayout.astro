@@ -13,11 +13,19 @@ interface Props {
   title: string;
   description: string;
   ogImage: string;
+  lockGate?: boolean;
+  noIndex?: boolean;
 }
 
-const { title, description, ogImage } = Astro.props;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://undangan-online.vercel.app');
-const ogImageURL = new URL(ogImage, Astro.site ?? 'https://undangan-online.vercel.app');
+const {
+  title,
+  description,
+  ogImage,
+  lockGate = true,
+  noIndex = false,
+} = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://undangan-bivaldo-sila.vercel.app');
+const ogImageURL = new URL(ogImage, Astro.site ?? 'https://undangan-bivaldo-sila.vercel.app');
 ---
 
 <!doctype html>
@@ -26,6 +34,7 @@ const ogImageURL = new URL(ogImage, Astro.site ?? 'https://undangan-online.verce
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1A1411" />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalURL} />
 
@@ -48,17 +57,19 @@ const ogImageURL = new URL(ogImage, Astro.site ?? 'https://undangan-online.verce
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
   </head>
-  <body class="gate-locked antialiased">
+  <body class:list={['antialiased', lockGate ? 'gate-locked' : 'invitation-opened']}>
     <slot />
 
     <script>
-      // Pastikan halaman selalu dimulai dari paling atas saat sampul masih terkunci
-      if ('scrollRestoration' in history) {
-        history.scrollRestoration = 'manual';
-      }
-      window.scrollTo(0, 0);
+      const isGateLocked = document.body.classList.contains('gate-locked');
 
-      // Aktifkan IntersectionObserver hanya SETELAH undangan dibuka agar animasi tidak bocor di belakang sampul
+      if (isGateLocked) {
+        if ('scrollRestoration' in history) {
+          history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+      }
+
       let revealInitialized = false;
       function initScrollReveal() {
         if (revealInitialized) return;
@@ -83,10 +94,14 @@ const ogImageURL = new URL(ogImage, Astro.site ?? 'https://undangan-online.verce
         }
       }
 
-      window.addEventListener('invitation:open', () => {
-        document.body.classList.add('invitation-opened');
+      if (isGateLocked) {
+        window.addEventListener('invitation:open', () => {
+          document.body.classList.add('invitation-opened');
+          initScrollReveal();
+        });
+      } else {
         initScrollReveal();
-      });
+      }
     </script>
   </body>
 </html>
